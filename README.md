@@ -6,7 +6,7 @@ Lightweight Python library for Saudi data validation and business calculators: S
 
 ## Installation
 
-Requires Python 3.9+.
+Requires Python 3.10+.
 
 ```bash
 pip install saudi-validators

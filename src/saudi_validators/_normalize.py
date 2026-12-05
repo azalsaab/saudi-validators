@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from typing import Union
 
-NumericInput = Union[Decimal, int, float, str]
+NumericInput = Decimal | int | float | str
 
 # Translation table mapping Arabic-Indic (U+0660-U+0669) and
 # Extended Arabic-Indic / Persian (U+06F0-U+06F9) digits to ASCII digits.
