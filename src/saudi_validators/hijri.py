@@ -7,6 +7,9 @@ from datetime import date, datetime
 
 from hijridate import Gregorian, Hijri
 
+_LATIN_TO_ARABIC_INDIC = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+_SUPPORTED_DIGIT_SYSTEMS = ("latin", "arabic")
+
 
 @dataclass(frozen=True)
 class HijriDate:
@@ -16,9 +19,24 @@ class HijriDate:
     month: int
     day: int
 
-    def format(self) -> str:
-        """Format the Hijri date as YYYY/MM/DD."""
-        return f"{self.year:04d}/{self.month:02d}/{self.day:02d}"
+    def format(self, digits: str = "latin") -> str:
+        """Format the Hijri date as YYYY/MM/DD in Latin or Arabic-Indic digits.
+
+        Args:
+            digits: ``"latin"`` (default, e.g. ``1448/05/08``) or ``"arabic"``
+                (Arabic-Indic U+0660-U+0669, e.g. ``١٤٤٨/٠٥/٠٨``).
+
+        Raises:
+            ValueError: If ``digits`` is not ``"latin"`` or ``"arabic"``.
+        """
+        if digits not in _SUPPORTED_DIGIT_SYSTEMS:
+            supported = ", ".join(repr(d) for d in _SUPPORTED_DIGIT_SYSTEMS)
+            raise ValueError(f"Unsupported digits value {digits!r}. Expected one of: {supported}.")
+
+        formatted = f"{self.year:04d}/{self.month:02d}/{self.day:02d}"
+        if digits == "arabic":
+            return formatted.translate(_LATIN_TO_ARABIC_INDIC)
+        return formatted
 
     def __str__(self) -> str:
         return self.format()
@@ -66,8 +84,20 @@ def to_gregorian(year: int, month: int, day: int) -> date:
     return date(converted.year, converted.month, converted.day)
 
 
-def format_hijri(hijri_date: HijriDate) -> str:
-    """Format a ``HijriDate`` as ``YYYY/MM/DD``."""
+def format_hijri(hijri_date: HijriDate, digits: str = "latin") -> str:
+    """Format a ``HijriDate`` as ``YYYY/MM/DD`` in Latin or Arabic-Indic digits.
+
+    Args:
+        hijri_date: A ``HijriDate`` instance.
+        digits: ``"latin"`` (default) or ``"arabic"`` (U+0660-U+0669).
+
+    Returns:
+        Formatted Hijri date string with zero-padded month and day.
+
+    Raises:
+        TypeError: If ``hijri_date`` is not a ``HijriDate`` instance.
+        ValueError: If ``digits`` is not ``"latin"`` or ``"arabic"``.
+    """
     if not isinstance(hijri_date, HijriDate):
         raise TypeError("hijri_date must be a HijriDate instance.")
-    return hijri_date.format()
+    return hijri_date.format(digits=digits)
