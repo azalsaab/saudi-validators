@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
@@ -65,6 +65,17 @@ def test_gosi_saudi_new_system_schedule_boundaries(
     assert res.employee_total == expected_emp_total
     assert res.employer_total == expected_er_total
     assert res.total == expected_emp_total + expected_er_total
+
+
+def test_gosi_accepts_datetime_calculation_date() -> None:
+    res = calculate_gosi(
+        basic_salary=10000,
+        is_saudi=True,
+        is_legacy_system=False,
+        calculation_date=datetime(2026, 12, 5, 9, 30, 0),
+    )
+    assert res.calculation_date == date(2026, 12, 5)
+    assert res.employee_total == Decimal("1075.00")
 
 
 def test_gosi_non_saudi() -> None:

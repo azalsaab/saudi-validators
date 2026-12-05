@@ -22,6 +22,11 @@ def test_break_even_units_and_revenue() -> None:
     assert break_even_revenue(0, 50, 20) == Decimal("0")
 
 
+def test_break_even_revenue_exact_with_repeating_unit_division() -> None:
+    # 100 / 3 repeats in Decimal, but (100 * 3) / 3 must remain exact Decimal("100")
+    assert break_even_revenue(100, 3, 0) == Decimal("100")
+
+
 def test_break_even_invalid_price_le_variable_cost() -> None:
     with pytest.raises(CalculationError, match="strictly greater"):
         break_even_units(10_000, 50, 50)

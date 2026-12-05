@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from saudi_validators._normalize import NumericInput, quantize_sar, to_decimal
@@ -54,7 +54,7 @@ def calculate_gosi(
     *,
     is_saudi: bool = True,
     is_legacy_system: bool = False,
-    calculation_date: date | None = None,
+    calculation_date: date | datetime | None = None,
     min_contributory_wage: NumericInput | None = None,
 ) -> GOSIResult:
     """Calculate monthly GOSI contributions for an employee and employer.
@@ -75,8 +75,8 @@ def calculate_gosi(
         is_saudi: True for Saudi nationals, False for non-Saudis.
         is_legacy_system: True if the subscriber has a GOSI contribution prior
             to 2024-07-03 (legacy system); False for the new system.
-        calculation_date: Date for determining phased new-system rates.
-            Defaults to ``date.today()``.
+        calculation_date: Date (or datetime) for determining phased new-system
+            rates. Defaults to ``date.today()``.
         min_contributory_wage: Optional minimum contributory wage floor in SAR.
 
     Returns:
@@ -101,9 +101,14 @@ def calculate_gosi(
     if not isinstance(is_legacy_system, bool):
         raise CalculationError("is_legacy_system must be a bool.")
 
-    calc_date = calculation_date if calculation_date is not None else date.today()
-    if not isinstance(calc_date, date):
-        raise CalculationError("calculation_date must be a datetime.date instance.")
+    if calculation_date is None:
+        calc_date = date.today()
+    elif isinstance(calculation_date, datetime):
+        calc_date = calculation_date.date()
+    elif isinstance(calculation_date, date):
+        calc_date = calculation_date
+    else:
+        raise CalculationError("calculation_date must be a datetime.date or datetime.datetime.")
 
     max_wage = GOSI_RATES.max_contributory_wage.value
     contributory_wage = min(basic + housing, max_wage)

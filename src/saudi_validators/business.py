@@ -8,24 +8,11 @@ from saudi_validators._normalize import NumericInput, to_decimal
 from saudi_validators.exceptions import CalculationError
 
 
-def break_even_units(
+def _parse_break_even_inputs(
     fixed_costs: NumericInput,
     price_per_unit: NumericInput,
     variable_cost_per_unit: NumericInput,
-) -> Decimal:
-    """Calculate the number of units needed to reach break-even.
-
-    Args:
-        fixed_costs: Total fixed costs (must be >= 0).
-        price_per_unit: Selling price per unit (must be > variable_cost_per_unit).
-        variable_cost_per_unit: Variable cost per unit (must be >= 0).
-
-    Returns:
-        Exact break-even unit count as a Decimal.
-
-    Raises:
-        CalculationError: If costs are negative or price_per_unit <= variable_cost_per_unit.
-    """
+) -> tuple[Decimal, Decimal, Decimal]:
     try:
         fixed = to_decimal(fixed_costs, "fixed_costs")
         price = to_decimal(price_per_unit, "price_per_unit")
@@ -44,6 +31,30 @@ def break_even_units(
             "price_per_unit must be strictly greater than variable_cost_per_unit."
         )
 
+    return fixed, price, contribution_margin
+
+
+def break_even_units(
+    fixed_costs: NumericInput,
+    price_per_unit: NumericInput,
+    variable_cost_per_unit: NumericInput,
+) -> Decimal:
+    """Calculate the number of units needed to reach break-even.
+
+    Args:
+        fixed_costs: Total fixed costs (must be >= 0).
+        price_per_unit: Selling price per unit (must be > variable_cost_per_unit).
+        variable_cost_per_unit: Variable cost per unit (must be >= 0).
+
+    Returns:
+        Exact break-even unit count as a Decimal.
+
+    Raises:
+        CalculationError: If costs are negative or price_per_unit <= variable_cost_per_unit.
+    """
+    fixed, _, contribution_margin = _parse_break_even_inputs(
+        fixed_costs, price_per_unit, variable_cost_per_unit
+    )
     return fixed / contribution_margin
 
 
@@ -53,6 +64,9 @@ def break_even_revenue(
     variable_cost_per_unit: NumericInput,
 ) -> Decimal:
     """Calculate the revenue needed to reach break-even.
+
+    Computed directly as ``(fixed_costs * price_per_unit) / contribution_margin``
+    to avoid intermediate repeating-decimal rounding loss.
 
     Args:
         fixed_costs: Total fixed costs (must be >= 0).
@@ -65,9 +79,10 @@ def break_even_revenue(
     Raises:
         CalculationError: If costs are negative or price_per_unit <= variable_cost_per_unit.
     """
-    units = break_even_units(fixed_costs, price_per_unit, variable_cost_per_unit)
-    price = to_decimal(price_per_unit, "price_per_unit")
-    return units * price
+    fixed, price, contribution_margin = _parse_break_even_inputs(
+        fixed_costs, price_per_unit, variable_cost_per_unit
+    )
+    return (fixed * price) / contribution_margin
 
 
 def net_profit(revenue: NumericInput, *costs: NumericInput) -> Decimal:
