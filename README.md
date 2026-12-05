@@ -1,8 +1,8 @@
 # saudi-validators
 
-Lightweight Python library for Saudi data validation and business calculators: Saudi IBANs, ZATCA VAT numbers, GOSI contributions, payment processing fees, break-even and profit metrics, and Umm al-Qura Hijri dates.
+Lightweight Python library for Saudi data validation and business calculators: Saudi IBANs, ZATCA VAT numbers and VAT calculations, Saudi mobile numbers, GOSI contributions, payment processing fees, break-even and profit metrics, and Umm al-Qura Hijri dates.
 
-> **Disclaimer:** Regulatory rates, bank codes, and fee schedules can change without notice. This library is provided for developer convenience and is **not** a substitute for official authorities (SAMA, ZATCA, GOSI) or your payment provider contract.
+> **Disclaimer:** Regulatory rates, bank codes, numbering rules, and fee schedules can change without notice. This library is provided for developer convenience and is **not** a substitute for official authorities (SAMA, ZATCA, GOSI, CST) or your payment provider contract.
 
 ## Installation
 
@@ -36,18 +36,40 @@ bank.bic                 # "RJHISARI"
 
 An IBAN with a valid checksum and an unlisted 2-digit bank code is still valid; `get_iban_bank` returns `None`.
 
-### 2. Saudi VAT Number (`saudi_validators.vat`)
+### 2. Saudi VAT Number & VAT Calculator (`saudi_validators.vat`)
 
-Validates strictly against the official ZATCA rule: 15 digits, starting with `3` and ending with `3`. No unofficial check-digit algorithm or trailing `03` constraint is imposed.
+Validates registration numbers strictly against the official ZATCA rule (15 digits, starting with `3` and ending with `3`) and calculates or extracts Saudi VAT (defaulting to the official 15% standard rate effective 2020-07-01) using `Decimal` arithmetic rounded to halalas (`ROUND_HALF_UP`).
 
 ```python
-from saudi_validators import is_valid_vat, validate_vat
+from saudi_validators import add_vat, extract_vat, is_valid_vat, validate_vat
 
 is_valid_vat("300-1234-5678-9003")  # True
 validate_vat("٣٠٠١٢٣٤٥٦٧٨٩٠٠٣")     # "300123456789003"
+
+added = add_vat(100)
+added.vat_amount    # Decimal('15.00')
+added.gross_amount  # Decimal('115.00')
+
+extracted = extract_vat(100)
+extracted.net_amount  # Decimal('86.96')
+extracted.vat_amount  # Decimal('13.04')
 ```
 
-### 3. GOSI Contributions (`saudi_validators.gosi`)
+### 3. Saudi Mobile Number (`saudi_validators.phone`)
+
+Validates and normalizes Saudi mobile numbers (`5` followed by 8 digits after removing the country/trunk prefix) across `05XXXXXXXX`, `5XXXXXXXX`, `+9665XXXXXXXX`, `009665XXXXXXXX`, and `9665XXXXXXXX`. Spaces, hyphens, parentheses, and Arabic/Persian digits are normalized automatically.
+
+```python
+from saudi_validators import is_valid_mobile, normalize_mobile
+
+is_valid_mobile("050 123-4567")                            # True
+is_valid_mobile("011 123 4567")                            # False (landline)
+normalize_mobile("٠٥٠١٢٣٤٥٦٧", format="e164")             # "+966501234567"
+normalize_mobile("+966501234567", format="local")          # "0501234567"
+normalize_mobile("501234567", format="international")      # "+966 50 123 4567"
+```
+
+### 4. GOSI Contributions (`saudi_validators.gosi`)
 
 Calculates monthly employee and employer GOSI contributions using `Decimal` arithmetic rounded to halalas (2 decimal places). Contributory wage is `basic_salary + housing_allowance`, capped at 45,000 SAR. No minimum wage floor is enforced automatically; pass `min_contributory_wage` if needed.
 
@@ -71,7 +93,7 @@ result.total              # Decimal('2937.50')
 
 > **Note on post-2025 GOSI rates:** Annuities rates after June 30, 2025 under the new GOSI system are calculated from the official 0.5% annual increase rule per side and should be reviewed against current GOSI announcements.
 
-### 4. Payment Processing Fees (`saudi_validators.fees`)
+### 5. Payment Processing Fees (`saudi_validators.fees`)
 
 Provides a general fee calculator (`calculate_payment_fee`) with optional cap and optional VAT on fees (disabled by default), plus presets **only** for publicly published schedules.
 
@@ -99,7 +121,7 @@ bnpl = calculate_payment_fee(
 )
 ```
 
-### 5. Business Calculators (`saudi_validators.business`)
+### 6. Business Calculators (`saudi_validators.business`)
 
 Pure `Decimal` calculators with no default assumptions.
 
@@ -112,17 +134,18 @@ net_profit(100_000, 40_000, 25_000)                                             
 profit_margin(100_000, 40_000, 25_000)                                                 # Decimal('0.35')
 ```
 
-### 6. Umm al-Qura Hijri Dates (`saudi_validators.hijri`)
+### 7. Umm al-Qura Hijri Dates (`saudi_validators.hijri`)
 
-Converts between Gregorian and Umm al-Qura Hijri dates using `hijridate`.
+Converts between Gregorian and Umm al-Qura Hijri dates using `hijridate`, with Latin or Arabic-Indic (`٠-٩`) digit formatting.
 
 ```python
 from datetime import date
 from saudi_validators import format_hijri, to_gregorian, to_hijri
 
 h = to_hijri(date(2026, 10, 19))
-format_hijri(h)            # "1448/05/08"
-to_gregorian(1448, 5, 8)   # datetime.date(2026, 10, 19)
+format_hijri(h)                    # "1448/05/08"
+format_hijri(h, digits="arabic")   # "١٤٤٨/٠٥/٠٨"
+to_gregorian(1448, 5, 8)           # datetime.date(2026, 10, 19)
 ```
 
 ## Data Sources
@@ -131,7 +154,12 @@ All reference tables and rates are stored in `src/saudi_validators/data/` alongs
 
 - **Saudi Bank Codes:** Arab National Bank (ANB) Bulk Payment API documentation — https://developer.anb.com.sa/apis/api/bulk-payment
 - **Saudi IBAN Structure & Official Example:** SWIFT IBAN Registry (`SA`, 24 characters, `2!n` bank code + `18!c` account number, ISO 7064 MOD 97-10)
-- **Saudi VAT Rules:** Zakat, Tax and Customs Authority (ZATCA) — https://zatca.gov.sa/
+- **Saudi VAT Rules & 15% Standard Rate (effective 2020-07-01):**
+  - ZATCA About VAT: https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx
+  - ZATCA Guideline on Amending the Standard VAT Rate to 15% (PDF): https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/VAT15.pdf
+- **Saudi Mobile Numbering Plan:**
+  - CST National Numbering Plan Regulation: https://www.cst.gov.sa/en/regulations-and-licenses/regulations/Document-1573
+  - CST National Numbering Plan Document (PDF): https://www.cst.gov.sa/-/media/cst-website-app/data/media/files/National-Numbering-Plan.ashx
 - **GOSI Contribution Rates & New System Schedule:**
   - https://awareness.gosi.gov.sa/businessJourney.html
   - https://awareness.gosi.gov.sa/pdf/Contributions.pdf
@@ -148,11 +176,12 @@ All reference tables and rates are stored in `src/saudi_validators/data/` alongs
 مكتبة بايثون مفتوحة المصدر للتحقق من البيانات السعودية وحسابات الأعمال:
 
 - **الآيبان السعودي (`iban`)**: التحقق بخوارزمية ISO 7064 MOD 97-10، دعم الأرقام العربية والفارسية، تنسيق الآيبان، واستخراج اسم البنك من جدول البنك العربي الوطني.
-- **الرقم الضريبي (`vat`)**: التحقق وفق قاعدة هيئة الزكاة والضريبة والجمارك فقط (15 رقماً، يبدأ بـ 3 وينتهي بـ 3).
+- **الرقم الضريبي وحاسبة القيمة المضافة (`vat`)**: التحقق من الرقم الضريبي وفق قاعدة هيئة الزكاة والضريبة والجمارك (15 رقماً، يبدأ بـ 3 وينتهي بـ 3)، بالإضافة إلى دوال `add_vat` و `extract_vat` بدقة `Decimal` ونسبة 15% الافتراضية القابلة للتخصيص.
+- **رقم الجوال السعودي (`phone`)**: التحقق والتطبيع (`e164`، `local`، `international`) للصيغ المقبولة (`05`، `5`، `+9665`، `009665`، `9665`) مع دعم الأرقام العربية والفارسية ورفض الأرقام الأرضية ومفاتيح الدول الأخرى.
 - **التأمينات الاجتماعية (`gosi`)**: حساب حصتي الموظف وصاحب العمل بدقة `Decimal` للسعودي وغير السعودي، للنظام السابق والنظام الجديد (بعد 2024-07-03).
 - **رسوم الدفع (`fees`)**: حاسبة عامة لرسوم الدفع مع قوالب للأسعار المنشورة رسمياً فقط (مدى نقاط البيع من الراجحي، وباي لنك). مزودو التقسيط مثل تابي وتمارا لا يملكون نسباً علنية ويجب إدخال نسب العقد مباشرة.
 - **حسابات الأعمال (`business`)**: نقطة التعادل بالوحدات والإيرادات، صافي الربح، وهامش الربح.
-- **التاريخ الهجري (`hijri`)**: التحويل بين الميلادي والهجري بتقويم أم القرى عبر مكتبة `hijridate`.
+- **التاريخ الهجري (`hijri`)**: التحويل بين الميلادي والهجري بتقويم أم القرى عبر مكتبة `hijridate`، مع تنسيق التاريخ بالأرقام اللاتينية (`1448/05/08`) أو العربية (`١٤٤٨/٠٥/٠٨`).
 
 > **تنبيه:** النسب واللوائح ورسوم الدفع قابلة للتغيير من الجهات المختصة ومزودي الخدمة، وهذه المكتبة ليست بديلاً عن الجهات الرسمية.
 

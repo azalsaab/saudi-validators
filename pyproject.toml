@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "saudi-validators"
-version = "0.1.0"
-description = "Saudi data validation and business calculators: IBAN, VAT, GOSI, payment fees, business metrics, and Umm al-Qura Hijri dates."
+version = "0.2.0"
+description = "Saudi data validation and business calculators: IBAN, VAT, mobile phone, GOSI, payment fees, business metrics, and Umm al-Qura Hijri dates."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
@@ -22,6 +22,8 @@ keywords = [
     "umm-al-qura",
     "payment-fees",
     "mada",
+    "phone",
+    "mobile",
     "validation",
 ]
 classifiers = [

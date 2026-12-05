@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- **VAT Calculator (`saudi_validators.vat`)**: Added `add_vat`, `extract_vat`, and `VATCalculationResult` using exact `Decimal` arithmetic (`ROUND_HALF_UP` to halalas) with the official ZATCA 15% standard rate (effective `2020-07-01`) and an optional custom `rate` parameter.
+- **Saudi Mobile Number (`saudi_validators.phone`)**: Added `is_valid_mobile`, `normalize_mobile` (`"e164"`, `"local"`, `"international"`), `PhoneValidationError`, and `SAUDI_MOBILE_SPEC` supporting `05XXXXXXXX`, `5XXXXXXXX`, `+9665XXXXXXXX`, `009665XXXXXXXX`, and `9665XXXXXXXX` with Arabic/Persian digit normalization.
+- **Hijri Arabic Digits (`saudi_validators.hijri`)**: Added optional `digits` parameter (`"latin"` default, `"arabic"` using U+0660–U+0669) to `format_hijri` and `HijriDate.format`.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
