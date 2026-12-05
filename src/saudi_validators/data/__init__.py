@@ -22,8 +22,14 @@ from saudi_validators.data.gosi import (
     GOSIRateSchedule,
     SourcedValue,
 )
+from saudi_validators.data.phone import (
+    SAUDI_MOBILE_SPEC,
+    MobileSpec,
+)
 from saudi_validators.data.vat import (
     VAT_SPEC,
+    VAT_STANDARD_RATE,
+    VATRateSpec,
     VATSpec,
 )
 
@@ -40,8 +46,12 @@ __all__ = [
     "GOSIRateSchedule",
     "IBAN_SPEC",
     "IBANSpec",
+    "MobileSpec",
     "SAUDI_BANKS",
+    "SAUDI_MOBILE_SPEC",
     "SourcedValue",
     "VAT_SPEC",
+    "VAT_STANDARD_RATE",
+    "VATRateSpec",
     "VATSpec",
 ]

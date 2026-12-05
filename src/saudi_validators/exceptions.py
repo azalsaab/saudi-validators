@@ -15,5 +15,9 @@ class VATValidationError(SaudiValidatorError):
     """Raised when a Saudi VAT registration number fails validation."""
 
 
+class PhoneValidationError(SaudiValidatorError):
+    """Raised when a Saudi mobile phone number fails validation."""
+
+
 class CalculationError(SaudiValidatorError):
     """Raised when a financial or business calculation receives invalid inputs."""
