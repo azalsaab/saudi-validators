@@ -46,6 +46,9 @@ def test_normalize_mobile_output_formats() -> None:
     [
         ("", "must not be empty"),
         ("   --- () ", "must not be empty"),
+        ("+966", "no subscriber digits"),
+        ("00966", "no subscriber digits"),
+        ("0", "no subscriber digits"),
         ("050123456", "exactly 9 digits"),  # too short (8 digits after 0)
         ("05012345678", "exactly 9 digits"),  # too long (10 digits after 0)
         ("50123456", "exactly 9 digits"),  # too short

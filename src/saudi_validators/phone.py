@@ -54,6 +54,9 @@ def _extract_nsn(value: str) -> str:
     else:
         nsn = body
 
+    if not nsn:
+        raise PhoneValidationError("Mobile number has no subscriber digits after the prefix.")
+
     if not nsn.startswith(SAUDI_MOBILE_SPEC.mobile_leading_digit):
         raise PhoneValidationError(
             f"Saudi mobile number must start with '{SAUDI_MOBILE_SPEC.mobile_leading_digit}' "

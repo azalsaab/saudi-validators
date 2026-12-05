@@ -61,14 +61,17 @@ def test_hijri_invalid_inputs() -> None:
     with pytest.raises(TypeError):
         format_hijri(date(2026, 12, 5))  # type: ignore[arg-type]
 
+    with pytest.raises(TypeError, match="must be integers"):
+        to_gregorian(1448, True, 1)  # type: ignore[arg-type]
+
     with pytest.raises(ValueError, match="Unsupported digits"):
         format_hijri(HijriDate(1448, 5, 8), digits="persian")
 
     with pytest.raises(ValueError, match="Unsupported digits"):
         HijriDate(1448, 5, 8).format(digits="english")
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="month"):
         to_gregorian(1448, 13, 1)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="day"):
         to_gregorian(1448, 5, 31)

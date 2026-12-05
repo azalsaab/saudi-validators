@@ -78,8 +78,12 @@ def to_gregorian(year: int, month: int, day: int) -> date:
         Corresponding Gregorian ``datetime.date``.
 
     Raises:
+        TypeError: If ``year``, ``month``, or ``day`` is not an integer (or is a bool).
         ValueError: If the Hijri date is invalid or out of the supported Umm al-Qura range.
     """
+    if any(isinstance(v, bool) or not isinstance(v, int) for v in (year, month, day)):
+        raise TypeError("year, month, and day must be integers.")
+
     converted = Hijri(year, month, day).to_gregorian()
     return date(converted.year, converted.month, converted.day)
 
