@@ -43,8 +43,7 @@ FEE_PRESETS: dict[str, FeePreset] = {
     "mada_pos_alrajhi": FeePreset(
         name="mada_pos_alrajhi",
         description=(
-            "Al Rajhi Bank mada POS: 0.7% up to 100 SAR, "
-            "0.8% above 100 SAR, capped at 160 SAR."
+            "Al Rajhi Bank mada POS: 0.7% up to 100 SAR, 0.8% above 100 SAR, capped at 160 SAR."
         ),
         tiers=(
             FeeTier(max_amount=Decimal("100"), percentage_rate=Decimal("0.007")),

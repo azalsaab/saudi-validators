@@ -9,20 +9,6 @@ import pytest
 from saudi_validators.hijri import HijriDate, format_hijri, to_gregorian, to_hijri
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Requested correspondence 2026-11-19 -> 1448/05/08 does not match "
-        "hijridate 2.6.0 (Umm al-Qura): 2026-11-19 maps to 1448/06/09, "
-        "while 1448/05/08 maps to 2026-10-19."
-    ),
-)
-def test_requested_date_correspondence_2026_11_19() -> None:
-    h = to_hijri(date(2026, 11, 19))
-    assert format_hijri(h, digits="latin") == "1448/05/08"
-    assert format_hijri(h, digits="arabic") == "١٤٤٨/٠٥/٠٨"
-
-
 def test_umm_al_qura_conversions_verified_with_hijridate() -> None:
     # Verified directly against hijridate 2.6.0 Umm al-Qura table
     h_oct = to_hijri(date(2026, 10, 19))

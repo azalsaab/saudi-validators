@@ -47,14 +47,12 @@ def validate_iban(iban: str) -> str:
 
     if not cleaned.startswith(IBAN_SPEC.country_code):
         raise IBANValidationError(
-            f"Saudi IBAN must start with '{IBAN_SPEC.country_code}', "
-            f"got '{cleaned[:2]}'."
+            f"Saudi IBAN must start with '{IBAN_SPEC.country_code}', got '{cleaned[:2]}'."
         )
 
     if len(cleaned) != IBAN_SPEC.length:
         raise IBANValidationError(
-            f"Saudi IBAN must be exactly {IBAN_SPEC.length} characters long, "
-            f"got {len(cleaned)}."
+            f"Saudi IBAN must be exactly {IBAN_SPEC.length} characters long, got {len(cleaned)}."
         )
 
     check_digits = cleaned[2:4]

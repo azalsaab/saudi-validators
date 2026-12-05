@@ -36,16 +36,12 @@ def _extract_nsn(value: str) -> str:
 
     if has_plus:
         if not body.startswith(cc):
-            raise PhoneValidationError(
-                f"Expected Saudi country code '+{cc}', got '+{body[:3]}'."
-            )
+            raise PhoneValidationError(f"Expected Saudi country code '+{cc}', got '+{body[:3]}'.")
         nsn = body[len(cc) :]
     elif body.startswith("00"):
         rest = body[2:]
         if not rest.startswith(cc):
-            raise PhoneValidationError(
-                f"Expected Saudi country code '00{cc}', got '00{rest[:3]}'."
-            )
+            raise PhoneValidationError(f"Expected Saudi country code '00{cc}', got '00{rest[:3]}'.")
         nsn = rest[len(cc) :]
     elif body.startswith(cc) and len(body) > SAUDI_MOBILE_SPEC.nsn_length:
         nsn = body[len(cc) :]

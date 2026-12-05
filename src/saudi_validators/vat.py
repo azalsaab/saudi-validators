@@ -57,19 +57,14 @@ def validate_vat(vat_number: str) -> str:
 
     if len(cleaned) != VAT_SPEC.length:
         raise VATValidationError(
-            f"Saudi VAT number must be exactly {VAT_SPEC.length} digits long, "
-            f"got {len(cleaned)}."
+            f"Saudi VAT number must be exactly {VAT_SPEC.length} digits long, got {len(cleaned)}."
         )
 
     if not cleaned.startswith(VAT_SPEC.starts_with):
-        raise VATValidationError(
-            f"Saudi VAT number must start with '{VAT_SPEC.starts_with}'."
-        )
+        raise VATValidationError(f"Saudi VAT number must start with '{VAT_SPEC.starts_with}'.")
 
     if not cleaned.endswith(VAT_SPEC.ends_with):
-        raise VATValidationError(
-            f"Saudi VAT number must end with '{VAT_SPEC.ends_with}'."
-        )
+        raise VATValidationError(f"Saudi VAT number must end with '{VAT_SPEC.ends_with}'.")
 
     return cleaned
 

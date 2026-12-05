@@ -7,11 +7,12 @@ from datetime import date
 from decimal import Decimal
 
 VERIFIED_DATE = "2026-12-05"
-ZATCA_VAT_SOURCE = "ZATCA (Zakat, Tax and Customs Authority) - https://zatca.gov.sa/"
-ZATCA_ABOUT_VAT_SOURCE = "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx"
-ZATCA_VAT15_GUIDELINE_SOURCE = (
-    "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/VAT15.pdf"
+ZATCA_VAT_SOURCE = (
+    "https://zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/"
+    "DEVELOPER-PORTAL-MANUAL.pdf"
 )
+ZATCA_ABOUT_VAT_SOURCE = "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx"
+ZATCA_VAT15_GUIDELINE_SOURCE = "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/VAT15.pdf"
 
 
 @dataclass(frozen=True)

@@ -5,9 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 VERIFIED_DATE = "2026-12-05"
-CST_NNP_PAGE_SOURCE = (
-    "https://www.cst.gov.sa/en/regulations-and-licenses/regulations/Document-1573"
-)
+CST_NNP_PAGE_SOURCE = "https://www.cst.gov.sa/en/regulations-and-licenses/regulations/Document-1573"
 CST_NNP_PDF_SOURCE = (
     "https://www.cst.gov.sa/-/media/cst-website-app/data/media/files/National-Numbering-Plan.ashx"
 )
